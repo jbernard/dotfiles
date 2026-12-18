@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dotfiles"
+dynamic = ["version"]
+description = "Easily manage your dotfiles"
+readme = "README.rst"
+license = "ISC"
+license-files = ["LICENSE.rst"]
+authors = [{ name = "Jon Bernard", email = "jbernard@jbernard.io" }]
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/jbernard/dotfiles"
+
+[project.scripts]
+dotfiles = "dotfiles.cli:main"
+
+[tool.setuptools]
+packages = ["dotfiles"]
+
+[tool.setuptools.dynamic]
+version = { attr = "dotfiles.__version__" }
