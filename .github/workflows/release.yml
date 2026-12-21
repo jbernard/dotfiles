@@ -1,0 +1,54 @@
+name: Release
+
+# Publishing a GitHub Release (e.g. for tag v0.6.6) builds and uploads to PyPI
+# via Trusted Publishing: no API token is stored in the repo.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: false  # no cache in release builds
+      - run: uv build
+      # PyPI versions can't be reused, so make sure the tag and the version
+      # in dotfiles/__init__.py agree before anything gets uploaded.
+      - name: Check the tag matches the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          if [ ! -f "dist/dotfiles-${version}.tar.gz" ]; then
+            echo "::error::Release tag $TAG doesn't match the built version:"
+            ls dist/
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/dotfiles/
+    permissions:
+      id-token: write  # OIDC token for Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      # Uploads and attaches signed attestations automatically.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
