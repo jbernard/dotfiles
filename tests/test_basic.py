@@ -47,8 +47,12 @@ class DotfilesTestCase(unittest.TestCase):
         a directory.
         """
 
+        # A real temp directory instead of /tmp, so this works on Windows.
+        external = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, external)
+
         os.mkdir(os.path.join(self.homedir, '.lastpass'))
-        externals = {'.lastpass': '/tmp'}
+        externals = {'.lastpass': external}
 
         dotfiles = Dotfiles(
                 homedir=self.homedir, path=self.repository,
@@ -59,7 +63,7 @@ class DotfilesTestCase(unittest.TestCase):
 
         self.assertPathEqual(
                 os.path.join(self.homedir, '.lastpass'),
-                '/tmp')
+                external)
 
     def test_dispatch(self):
         """Test that the force option is handed on to the sync method."""

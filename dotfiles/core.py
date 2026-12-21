@@ -10,7 +10,7 @@ from .utils import realpath_expanduser, is_link_to
 class Dotfile(object):
 
     def __init__(self, name, target, home, add_dot=True, dry_run=False):
-        if name.startswith('/'):
+        if os.path.isabs(name):
             self.name = name
         else:
             if add_dot:
@@ -31,7 +31,8 @@ class Dotfile(object):
             dirname = os.path.dirname(name)
             if not os.path.isdir(dirname):
                 os.makedirs(dirname)
-            symlink(target, name)
+            # Windows needs to know if the link points at a directory.
+            symlink(target, name, target_is_directory=os.path.isdir(target))
         else:
             print("Creating symlink %s => %s" % (target, name))
 
