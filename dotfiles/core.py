@@ -2,9 +2,9 @@ import os
 import os.path
 import shutil
 import fnmatch
+from os import symlink
 
 from .utils import realpath_expanduser, is_link_to
-from .compat import symlink
 
 
 class Dotfile(object):

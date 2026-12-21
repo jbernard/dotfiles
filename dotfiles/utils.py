@@ -4,7 +4,7 @@ Misc utility functions.
 
 import os.path
 
-from .compat import islink, realpath
+from os.path import islink, realpath
 
 
 def compare_path(path1, path2):
